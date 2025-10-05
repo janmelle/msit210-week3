@@ -1,0 +1,12 @@
+{% extends "base.html" %}
+{% block title %}
+    Post List
+{% endblock title %}
+{% block content %}
+    <h1>Posts ({{ posts.count }})</h1>
+    <ul>
+        {% for post in posts %}
+        <li><a href="{% url 'post_view' post.pk %}">{{ post.title }}</a></li>
+        {% endfor %}
+    </ul>
+{% endblock content %}

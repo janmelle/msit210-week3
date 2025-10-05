@@ -1,4 +1,6 @@
-from django.shortcuts import render
+from django.shortcuts import render, redirect
+from django.http import HttpResponseBadRequest
+from pages.models import Post
 
 # Create your views here.
 def home(request):
@@ -23,3 +25,38 @@ def page_not_found_view(request, exception):
 
 def server_error_view(request):
     return render(request, '500.html', status=500)
+
+def post_list(request):
+    posts = Post.objects.all()
+    return render(request, 'post_list.html', {'posts':posts})
+
+def post_detail(request, pk):
+    post = Post.objects.get(id=pk)
+    return render(request, 'post_view.html', {'post':post})
+
+def post_new(request):
+    if request.method == 'POST':
+        title = request.POST.get('title')
+        body = request.POST.get('body')
+        if not title or not body:
+            return HttpResponseBadRequest('Title and body are reuired.')
+        Post.objects.create(
+            title=title,
+            body=body
+        )
+        return redirect('post_list')
+    return render(request, 'post_form.html')
+
+def post_update(request, pk):
+    post = Post.objects.get(id=pk)
+    if request.method == 'POST':
+        post.title = request.POST.get('title') or post.title
+        post.body = request.POST.get('body') or post.body
+        post.save()
+        return redirect('post_list')
+    return render(request, 'post_form.html', {'post': post})
+
+def post_delete(request, pk):
+    post = Post.objects.get(id=pk)
+    post.delete()
+    return redirect('post_list')

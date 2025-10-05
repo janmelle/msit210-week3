@@ -1,0 +1,17 @@
+{% extends "base.html" %}
+{% block title %}
+    New Post
+{% endblock title %}
+{% block content %}
+    <h1>New Post</h1>
+    <form method="POST">
+        {% csrf_token %}
+        <label for="title">
+            Title <input type="text" name="title" value="{{ post.title|default:"" }}">
+        </label><br>
+        <label for="body">
+            Body <textarea name="body">{{ post.body|default:""}}</textarea>
+        </label><br>
+        <button type="submit">Save</button>
+    </form>
+{% endblock content %}
